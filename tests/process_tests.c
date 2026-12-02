@@ -359,6 +359,46 @@ TEST test_P_ROT_3() {
     PASS();
 }
 
+TEST test_N_S() {
+    // N.S r s d == N (r + scale offset + octave * 12), comparing against N
+    // within the same scene so the expected values come from the N table
+    struct {
+        char* expr;
+        char* expected;
+    } cases[] = {
+        { "N.S 0 0 1", "N 0" },      // major, degree 1
+        { "N.S 0 0 3", "N 4" },      // major third
+        { "N.S 0 0 7", "N 11" },     // major seventh
+        { "N.S 0 0 8", "N 12" },     // root, one octave up
+        { "N.S 0 0 10", "N 16" },    // third, one octave up
+        { "N.S 0 0 15", "N 24" },    // root, two octaves up
+        { "N.S 12 0 0", "N 11" },    // seventh, one octave down
+        { "N.S 12 0 -6", "N 0" },    // root, one octave down
+        { "N.S 24 0 -7", "N 11" },   // seventh, two octaves down
+        { "N.S 0 1 10", "N 15" },    // minor third, one octave up
+        { "N.S 0 0 0", "N 0" },      // clamps below 0
+        { "N.S 120 0 14", "N 127" }, // clamps above 127
+        { "N.S 127 0 1", "N 127" },
+        { "N.S -12 0 8", "N -24" },  // negative root gives negative output
+    };
+    for (size_t i = 0; i < sizeof(cases) / sizeof(cases[0]); i++) {
+        scene_state_t ss;
+        ss_init(&ss);
+        char* exp[1] = { cases[i].expected };
+        process_result_t r = { .has_value = false, .value = 0 };
+        exec_state_t es;
+        es_init(&es);
+        es_push(&es);
+        tele_command_t cmd;
+        char error_msg[TELE_ERROR_MSG_LENGTH];
+        ASSERT_EQ(parse(exp[0], &cmd, error_msg), E_OK);
+        r = process_command(&ss, &es, &cmd);
+        char* test[1] = { cases[i].expr };
+        CHECK_CALL(process_helper(1, test, r.value));
+    }
+    PASS();
+}
+
 SUITE(process_suite) {
     RUN_TEST(test_numbers);
     RUN_TEST(test_ADD);
@@ -375,4 +415,5 @@ SUITE(process_suite) {
     RUN_TEST(test_blank_command);
     RUN_TEST(test_P_ROT_1);
     RUN_TEST(test_P_ROT_3);
+    RUN_TEST(test_N_S);
 }

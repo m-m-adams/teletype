@@ -1140,18 +1140,23 @@ static void op_N_S_get(const void *NOTUSED(data), scene_state_t *NOTUSED(ss),
     int16_t root = cs_pop(cs);
     int16_t scale = cs_pop(cs) % 9;
     if (scale < 0) { scale = 9 + scale; }
-    int16_t degree = (cs_pop(cs) - 1) % 7;
-    if (degree < 0) { degree = 7 + degree; }
-    int16_t transpose = table_n_s[scale][degree];
-    if (root < 0) {
-        if (root < -127) root = -127;
-        root = -root;
-        cs_push(cs, -table_n[root + transpose]);
+    // degrees are 1-indexed; degrees outside 1-7 move up/down by octaves
+    // (8 = degree 1 one octave up, 0 = degree 7 one octave down)
+    int32_t d = (int32_t)cs_pop(cs) - 1;
+    int32_t octave = d / 7;
+    int16_t degree = d % 7;
+    if (degree < 0) {
+        degree += 7;
+        octave--;
     }
-    else {
-        if (root > 127) root = 127;
-        cs_push(cs, table_n[root + transpose]);
-    }
+    int16_t negative = root < 0;
+    if (root < -127) root = -127;
+    if (root > 127) root = 127;
+    if (negative) root = -root;
+    int32_t note = root + table_n_s[scale][degree] + 12 * (int32_t)octave;
+    if (note < 0) note = 0;
+    if (note > 127) note = 127;
+    cs_push(cs, negative ? -table_n[note] : table_n[note]);
 }
 
 static void op_N_B_get(const void *NOTUSED(data), scene_state_t *ss,

@@ -22,9 +22,9 @@ CV 1 N RAND 24   => set CV 1 to a random note from the lowest 2 octaves
 
 ["N.S"]
 prototype = "N.S r s d"
-short = "Note Scale operator, `r` is the root note (`0-127`), `s` is the scale (`0-8`) and `d` is the degree (`1-7`), returns a value from the `N` table."
+short = "Note Scale operator, `r` is the root note (`0-127`), `s` is the scale (`0-8`) and `d` is the degree (`1-7`, higher or lower values change octave), returns a value from the `N` table."
 description = """
-The `N.S` OP lets you retrieve `N` table values according to traditional western scales. `s` and `d` wrap to their ranges automatically and support negative indexing.
+The `N.S` OP lets you retrieve `N` table values according to traditional western scales. `s` wraps to its range automatically and supports negative indexing. Degrees beyond `1-7` continue into neighbouring octaves: `8` is the root one octave up, `10` is the third one octave up, and `0` is the seventh one octave below. The resulting note is clamped to `0-127`.
 
 Scales
  - `0` = Major

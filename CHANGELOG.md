@@ -2,6 +2,7 @@
 
 ## v5.0.x:
 
+- **IMP**: `N.S` degrees outside `1-7` now change octave instead of wrapping (e.g. `N.S 0 0 8` is the root one octave up)
 - **FIX**: fix risk of crash/corruption in help mode reverse search
 
 ## v5.0.0
